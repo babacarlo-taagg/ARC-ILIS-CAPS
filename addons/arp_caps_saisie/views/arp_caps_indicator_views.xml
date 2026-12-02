@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arp_caps_indicator_view_form_saisie" model="ir.ui.view">
+        <field name="name">arp.caps.indicator.form.saisie</field>
+        <field name="model">arp.caps.indicator</field>
+        <field name="inherit_id" ref="arp_caps_base.arp_caps_indicator_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_prepare_entries" type="object" string="Préparer les saisies"
+                            groups="arp_caps_base.group_me" invisible="not active"
+                            help="Crée tout de suite les saisies des périodes terminées depuis l'année de début du suivi."/>
+                </header>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_entries" type="object" class="oe_stat_button" icon="fa-pencil-square-o">
+                        <field name="entry_count" widget="statinfo" string="Saisies"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

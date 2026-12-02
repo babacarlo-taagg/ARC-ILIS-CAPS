@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arp_caps_indicator_view_list" model="ir.ui.view">
+        <field name="name">arp.caps.indicator.list</field>
+        <field name="model">arp.caps.indicator</field>
+        <field name="arch" type="xml">
+            <list string="Indicateurs">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="direction_id"/>
+                <field name="frequency"/>
+                <field name="unit"/>
+                <field name="improvement" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="arp_caps_indicator_view_search" model="ir.ui.view">
+        <field name="name">arp.caps.indicator.search</field>
+        <field name="model">arp.caps.indicator</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un indicateur">
+                <field name="name" string="Indicateur" filter_domain="['|', ('code', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="direction_id"/>
+                <filter name="caps" string="Indicateurs CAPS" domain="[('category', '=', 'caps')]"/>
+                <filter name="interne" string="Indicateurs internes" domain="[('category', '=', 'interne')]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_category" string="Catégorie" context="{'group_by': 'category'}"/>
+                    <filter name="by_direction" string="Direction" context="{'group_by': 'direction_id'}"/>
+                    <filter name="by_frequency" string="Fréquence" context="{'group_by': 'frequency'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="arp_caps_indicator_view_form" model="ir.ui.view">
+        <field name="name">arp.caps.indicator.form</field>
+        <field name="model">arp.caps.indicator</field>
+        <field name="arch" type="xml">
+            <form string="Indicateur">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Intitulé de l'indicateur"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="Ex. : CAPS-01"/>
+                            <field name="category" widget="radio" options="{'horizontal': true}"/>
+                            <field name="direction_id" options="{'no_create': True}"/>
+                            <field name="frequency"/>
+                            <field name="first_year" options="{'format': false}"/>
+                        </group>
+                        <group>
+                            <field name="value_type"/>
+                            <field name="unit"/>
+                            <field name="improvement" widget="radio"/>
+                            <field name="attachment_required"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Définition et calcul" name="definition">
+                            <group>
+                                <field name="definition" placeholder="Ce que mesure l'indicateur"/>
+                                <field name="calculation_method" placeholder="Formule ou règle de calcul validée en atelier"/>
+                                <field name="source" placeholder="D'où viennent les données"/>
+                                <field name="input_mode" widget="radio"/>
+                                <field name="numerator_label" invisible="input_mode != 'ratio'" required="input_mode == 'ratio'"/>
+                                <field name="denominator_label" invisible="input_mode != 'ratio'" required="input_mode == 'ratio'"/>
+                            </group>
+                        </page>
+                        <page string="Cibles annuelles" name="targets">
+                            <field name="target_ids">
+                                <list editable="bottom">
+                                    <field name="year" options="{'format': false}"/>
+                                    <field name="value"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Remarques" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="arp_caps_indicator_action" model="ir.actions.act_window">
+        <field name="name">Indicateurs</field>
+        <field name="res_model">arp.caps.indicator</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun indicateur dans le référentiel</p>
+            <p>Les indicateurs validés en atelier s'ajoutent ici, un par un ou par import d'un fichier Excel.</p>
+        </field>
+    </record>
+</odoo>

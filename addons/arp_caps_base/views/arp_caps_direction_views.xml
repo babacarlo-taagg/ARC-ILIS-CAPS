@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arp_caps_direction_view_list" model="ir.ui.view">
+        <field name="name">arp.caps.direction.list</field>
+        <field name="model">arp.caps.direction</field>
+        <field name="arch" type="xml">
+            <list string="Directions">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="indicator_count"/>
+                <field name="user_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="arp_caps_direction_view_form" model="ir.ui.view">
+        <field name="name">arp.caps.direction.form</field>
+        <field name="model">arp.caps.direction</field>
+        <field name="arch" type="xml">
+            <form string="Direction">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Nom de la direction ou du service"/></h1>
+                    </div>
+                    <group>
+                        <field name="code" placeholder="Sigle"/>
+                        <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="note"/>
+                    </group>
+                    <notebook>
+                        <page string="Indicateurs" name="indicators">
+                            <field name="indicator_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="category"/>
+                                    <field name="frequency"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="arp_caps_direction_action" model="ir.actions.act_window">
+        <field name="name">Directions</field>
+        <field name="res_model">arp.caps.direction</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune direction</p>
+            <p>Créez les directions et services de l'ARP, puis rattachez-y les agents et les responsables.</p>
+        </field>
+    </record>
+</odoo>

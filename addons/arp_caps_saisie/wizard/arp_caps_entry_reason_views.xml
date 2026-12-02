@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arp_caps_entry_reason_view_form" model="ir.ui.view">
+        <field name="name">arp.caps.entry.reason.form</field>
+        <field name="model">arp.caps.entry.reason</field>
+        <field name="arch" type="xml">
+            <form string="Motif">
+                <field name="entry_id" invisible="1"/>
+                <field name="action" invisible="1"/>
+                <p invisible="action != 'return'">La saisie retourne à la personne qui l'a faite, avec votre motif.</p>
+                <p invisible="action != 'reopen'">La saisie validée redevient modifiable. Le motif est gardé dans le journal.</p>
+                <field name="reason" placeholder="Expliquez ce qu'il faut corriger" required="1"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirmer" class="btn-primary"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

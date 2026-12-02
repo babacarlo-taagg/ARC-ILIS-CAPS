@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arp_caps_entry_view_list" model="ir.ui.view">
+        <field name="name">arp.caps.entry.list</field>
+        <field name="model">arp.caps.entry</field>
+        <field name="arch" type="xml">
+            <list string="Saisies" create="0" delete="0" decoration-danger="is_late" decoration-muted="state == 'valide'">
+                <field name="is_late" column_invisible="True"/>
+                <field name="indicator_code"/>
+                <field name="indicator_name"/>
+                <field name="period_label"/>
+                <field name="direction_id" optional="show"/>
+                <field name="has_target" column_invisible="True"/>
+                <field name="value" invisible="state == 'a_saisir'"/>
+                <field name="unit" string="" invisible="state == 'a_saisir'"/>
+                <field name="target_value" optional="show" invisible="not has_target"/>
+                <field name="target_status" optional="hide" widget="badge"
+                       decoration-success="target_status == 'atteinte'" decoration-warning="target_status == 'non_atteinte'"/>
+                <field name="deadline" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'debute'" decoration-warning="state == 'en_cours'"
+                       decoration-success="state == 'valide'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="arp_caps_entry_view_search" model="ir.ui.view">
+        <field name="name">arp.caps.entry.search</field>
+        <field name="model">arp.caps.entry</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher une saisie">
+                <field name="indicator_id" string="Indicateur"/>
+                <field name="direction_id"/>
+                <field name="period_label"/>
+                <filter name="todo" string="À faire" domain="[('state', 'in', ('a_saisir', 'debute'))]"/>
+                <filter name="to_validate" string="À valider" domain="[('state', '=', 'en_cours')]"/>
+                <filter name="validated" string="Validées" domain="[('state', '=', 'valide')]"/>
+                <separator/>
+                <filter name="late" string="En retard" domain="[('is_late', '=', True)]"/>
+                <separator/>
+                <filter name="my_directions" string="Mes directions" domain="[('direction_id.user_ids', 'in', uid)]"/>
+                <separator/>
+                <filter name="caps" string="Indicateurs CAPS" domain="[('category', '=', 'caps')]"/>
+                <filter name="interne" string="Indicateurs internes" domain="[('category', '=', 'interne')]"/>
+                <group>
+                    <filter name="group_direction" string="Direction" context="{'group_by': 'direction_id'}"/>
+                    <filter name="group_indicator" string="Indicateur" context="{'group_by': 'indicator_id'}"/>
+                    <filter name="group_year" string="Année" context="{'group_by': 'year'}"/>
+                    <filter name="group_state" string="Statut" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="arp_caps_entry_view_form" model="ir.ui.view">
+        <field name="name">arp.caps.entry.form</field>
+        <field name="model">arp.caps.entry</field>
+        <field name="arch" type="xml">
+            <form string="Saisie" create="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_submit" type="object" string="Envoyer pour validation"
+                            class="btn-primary" invisible="not can_submit"/>
+                    <button name="action_validate" type="object" string="Valider"
+                            class="btn-primary" invisible="not can_validate"/>
+                    <button name="action_open_return_wizard" type="object" string="Renvoyer pour correction"
+                            invisible="not can_return"/>
+                    <button name="action_open_reopen_wizard" type="object" string="Rouvrir pour correction"
+                            invisible="not can_reopen"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="can_submit" invisible="1"/>
+                    <field name="can_validate" invisible="1"/>
+                    <field name="can_return" invisible="1"/>
+                    <field name="can_reopen" invisible="1"/>
+                    <field name="was_submitted" invisible="1"/>
+                    <field name="input_mode" invisible="1"/>
+                    <field name="has_target" invisible="1"/>
+                    <field name="is_late" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'debute' or not return_reason">
+                        <strong>À corriger. </strong> Motif : <field name="return_reason" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not is_late">
+                        <strong>En retard :</strong> la date limite de saisie est dépassée.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="indicator_name"/></h1>
+                        <h3 class="text-muted">
+                            <field name="indicator_code" class="d-inline"/> · <field name="period_label" class="d-inline"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Votre saisie">
+                            <field name="numerator" string="Numérateur" invisible="input_mode != 'ratio'" readonly="not can_submit"/>
+                            <field name="numerator_label" string="" invisible="input_mode != 'ratio'" class="text-muted fst-italic"/>
+                            <field name="denominator" string="Dénominateur" invisible="input_mode != 'ratio'" readonly="not can_submit"/>
+                            <field name="denominator_label" string="" invisible="input_mode != 'ratio'" class="text-muted fst-italic"/>
+                            <label for="value"/>
+                            <div class="o_row">
+                                <field name="value" class="fs-4 fw-bold" readonly="not can_submit or input_mode == 'ratio'"/>
+                                <field name="unit"/>
+                            </div>
+                            <field name="correction_reason" invisible="not was_submitted or state != 'debute'"
+                                   placeholder="Obligatoire si vous changez la valeur : expliquez pourquoi"/>
+                            <field name="comment" readonly="not can_submit" placeholder="Précisions utiles pour la personne qui valide"/>
+                            <field name="attachment_ids" widget="many2many_binary" readonly="not can_submit"/>
+                        </group>
+                        <group string="Repères">
+                            <field name="direction_id" readonly="1"/>
+                            <field name="deadline"/>
+                            <field name="target_value" invisible="not has_target"/>
+                            <field name="achievement" invisible="not has_target or state == 'a_saisir'"/>
+                            <field name="target_status" invisible="state == 'a_saisir'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Définition" name="definition">
+                            <group>
+                                <field name="definition"/>
+                                <field name="calculation_method"/>
+                            </group>
+                        </page>
+                        <page string="Validation" name="validation">
+                            <group>
+                                <group>
+                                    <field name="submitted_by_id"/>
+                                    <field name="submitted_on"/>
+                                </group>
+                                <group>
+                                    <field name="validated_by_id"/>
+                                    <field name="validated_on"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="period_code"/>
+                                <field name="origin"/>
+                            </group>
+                        </page>
+                        <page string="Journal des modifications" name="revisions">
+                            <field name="revision_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="field_label"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_entry_todo" model="ir.actions.act_window">
+        <field name="name">Mes saisies à faire</field>
+        <field name="res_model">arp.caps.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Rien à saisir pour le moment</p>
+            <p>Les saisies apparaissent ici dès la fin de chaque période.</p>
+        </field>
+    </record>
+
+    <record id="action_entry_to_validate" model="ir.actions.act_window">
+        <field name="name">À valider</field>
+        <field name="res_model">arp.caps.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_validate': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune saisie en attente de validation</p>
+        </field>
+    </record>
+
+    <record id="action_entry_all" model="ir.actions.act_window">
+        <field name="name">Toutes les saisies</field>
+        <field name="res_model">arp.caps.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="arp_caps_entry_revision_view_list" model="ir.ui.view">
+        <field name="name">arp.caps.entry.revision.list</field>
+        <field name="model">arp.caps.entry.revision</field>
+        <field name="arch" type="xml">
+            <list string="Journal des modifications" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="entry_id"/>
+                <field name="direction_id" optional="show"/>
+                <field name="field_label"/>
+                <field name="old_value"/>
+                <field name="new_value"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="arp_caps_entry_revision_view_search" model="ir.ui.view">
+        <field name="name">arp.caps.entry.revision.search</field>
+        <field name="model">arp.caps.entry.revision</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher dans le journal">
+                <field name="indicator_id"/>
+                <field name="user_id"/>
+                <field name="direction_id"/>
+                <filter name="values" string="Données" domain="[('kind', '=', 'valeur')]"/>
+                <filter name="statuses" string="Statuts" domain="[('kind', '=', 'statut')]"/>
+                <filter name="with_reason" string="Avec motif" domain="[('reason', '!=', False), ('reason', '!=', '')]"/>
+                <group>
+                    <filter name="group_user" string="Personne" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_indicator" string="Indicateur" context="{'group_by': 'indicator_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_revision" model="ir.actions.act_window">
+        <field name="name">Journal des modifications</field>
+        <field name="res_model">arp.caps.entry.revision</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

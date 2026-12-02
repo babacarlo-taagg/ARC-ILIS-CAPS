@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_arp_caps" model="ir.module.category">
+        <field name="name">Indicateurs CAPS</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <record id="privilege_arp_caps" model="res.groups.privilege">
+        <field name="name">Indicateurs CAPS</field>
+        <field name="sequence">1</field>
+        <field name="category_id" ref="module_category_arp_caps"/>
+        <field name="description">Rôle de la personne sur la plateforme de suivi des indicateurs.</field>
+    </record>
+
+    <record id="group_agent" model="res.groups">
+        <field name="name">Agent de saisie</field>
+        <field name="sequence">10</field>
+        <field name="comment">Saisit les valeurs des indicateurs de ses directions et les envoie pour validation.</field>
+        <field name="privilege_id" ref="privilege_arp_caps"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_manager" model="res.groups">
+        <field name="name">Responsable de direction</field>
+        <field name="sequence">20</field>
+        <field name="comment">Valide ou renvoie les saisies de ses directions. Ne valide jamais sa propre saisie.</field>
+        <field name="privilege_id" ref="privilege_arp_caps"/>
+        <field name="implied_ids" eval="[(4, ref('group_agent'))]"/>
+    </record>
+
+    <record id="group_me" model="res.groups">
+        <field name="name">Suivi-évaluation</field>
+        <field name="sequence">30</field>
+        <field name="comment">Voit et valide les saisies de toutes les directions, tient le référentiel et les cibles.</field>
+        <field name="privilege_id" ref="privilege_arp_caps"/>
+        <field name="implied_ids" eval="[(4, ref('group_manager'))]"/>
+    </record>
+
+    <record id="group_sg" model="res.groups">
+        <field name="name">Secrétaire général</field>
+        <field name="sequence">40</field>
+        <field name="comment">Consulte toutes les saisies et le référentiel, sans les modifier.</field>
+        <field name="privilege_id" ref="privilege_arp_caps"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_admin" model="res.groups">
+        <field name="name">Administrateur</field>
+        <field name="sequence">50</field>
+        <field name="comment">Tous les droits de la plateforme : directions, personnes, référentiel.</field>
+        <field name="privilege_id" ref="privilege_arp_caps"/>
+        <field name="implied_ids" eval="[(4, ref('group_me')), (4, ref('group_sg'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- L'administrateur technique garde l'interface Odoo complète. -->
+    <record id="base.user_admin" model="res.users">
+        <field name="arp_full_interface" eval="True"/>
+    </record>
+</odoo>

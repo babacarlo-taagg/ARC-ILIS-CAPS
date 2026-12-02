@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_direction_agent,direction agent,model_arp_caps_direction,group_agent,1,0,0,0
+access_direction_sg,direction sg,model_arp_caps_direction,group_sg,1,0,0,0
+access_direction_admin,direction admin,model_arp_caps_direction,group_admin,1,1,1,0
+access_indicator_agent,indicateur agent,model_arp_caps_indicator,group_agent,1,0,0,0
+access_indicator_sg,indicateur sg,model_arp_caps_indicator,group_sg,1,0,0,0
+access_indicator_me,indicateur suivi-evaluation,model_arp_caps_indicator,group_me,1,1,1,0
+access_target_agent,cible agent,model_arp_caps_target,group_agent,1,0,0,0
+access_target_sg,cible sg,model_arp_caps_target,group_sg,1,0,0,0
+access_target_me,cible suivi-evaluation,model_arp_caps_target,group_me,1,1,1,0

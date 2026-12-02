@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_entry_agent,saisie agent,model_arp_caps_entry,arp_caps_base.group_agent,1,1,0,0
+access_entry_me,saisie suivi-evaluation,model_arp_caps_entry,arp_caps_base.group_me,1,1,1,0
+access_entry_sg,saisie sg,model_arp_caps_entry,arp_caps_base.group_sg,1,0,0,0
+access_revision_agent,journal agent,model_arp_caps_entry_revision,arp_caps_base.group_agent,1,0,0,0
+access_revision_sg,journal sg,model_arp_caps_entry_revision,arp_caps_base.group_sg,1,0,0,0
+access_reason_manager,motif responsable,model_arp_caps_entry_reason,arp_caps_base.group_manager,1,1,1,0

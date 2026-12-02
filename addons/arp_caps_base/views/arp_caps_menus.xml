@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Indicateurs CAPS" sequence="1"
+              web_icon="arp_caps_base,static/description/icon.png"
+              groups="group_agent,group_sg"/>
+
+    <menuitem id="menu_referential" name="Référentiel" parent="menu_root" sequence="50"/>
+    <menuitem id="menu_indicators" name="Indicateurs" parent="menu_referential" sequence="10"
+              action="arp_caps_indicator_action"/>
+    <menuitem id="menu_directions" name="Directions" parent="menu_referential" sequence="20"
+              action="arp_caps_direction_action"/>
+</odoo>

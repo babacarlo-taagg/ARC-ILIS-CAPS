@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_entry_todo" name="Mes saisies" parent="arp_caps_base.menu_root" sequence="10"
+              action="action_entry_todo" groups="arp_caps_base.group_agent"/>
+    <menuitem id="menu_entry_to_validate" name="À valider" parent="arp_caps_base.menu_root" sequence="20"
+              action="action_entry_to_validate" groups="arp_caps_base.group_manager"/>
+    <menuitem id="menu_entry_all" name="Toutes les saisies" parent="arp_caps_base.menu_root" sequence="30"
+              action="action_entry_all" groups="arp_caps_base.group_me,arp_caps_base.group_sg"/>
+    <menuitem id="menu_revision" name="Journal" parent="arp_caps_base.menu_root" sequence="40"
+              action="action_revision" groups="arp_caps_base.group_me,arp_caps_base.group_sg"/>
+</odoo>
