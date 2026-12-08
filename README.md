@@ -14,12 +14,13 @@ Le découpage en modules et l'ordre de construction sont dans [docs/architecture
 
 | Module | Contenu |
 |---|---|
-| `arp_caps_base` | Directions, référentiel des indicateurs, cibles annuelles, rôles, interface allégée |
+| `arp_caps_base` | Directions, référentiel des indicateurs, valeur de référence, cibles annuelles, rôles, interface allégée |
 | `arp_caps_saisie` | Saisies par période, pièces justificatives, circuit de validation, journal des modifications |
 
 ### Référentiel (`arp_caps_base`)
 - **Indicateur** : code, intitulé, catégorie (CAPS ou interne), définition, mode de calcul, type de valeur,
-  unité, fréquence, direction responsable, source, sens d'amélioration et cibles par année.
+  unité, fréquence, direction responsable, source, sens d'amélioration, valeur de référence avec son année
+  (la situation de départ), et cibles par année.
   Deux options complètent la fiche :
   - **mode de saisie** : la valeur elle-même, ou un numérateur et un dénominateur ;
   - **justificatif obligatoire**.
@@ -54,6 +55,8 @@ Le découpage en modules et l'ordre de construction sont dans [docs/architecture
   - Une saisie envoyée ou validée est verrouillée.
   - Toute correction d'une saisie déjà envoyée exige un motif, qui est conservé.
   - Saisies, journal et pièces justificatives ne se suppriment pas.
+- **Valeur de référence** : rappelée dans les repères de chaque saisie, avec son année. Une valeur de
+  référence sans année est refusée ; une référence à 0 est valable dès que l'année est indiquée.
 - **Comparaison à la cible** : taux d'atteinte et « cible atteinte / non atteinte », calculés selon le sens
   d'amélioration.
 - **Interface allégée**

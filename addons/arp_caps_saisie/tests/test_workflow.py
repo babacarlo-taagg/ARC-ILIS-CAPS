@@ -212,6 +212,12 @@ class TestWorkflow(TransactionCase):
         no_target.with_user(self.agent).write({"numerator": 1, "denominator": 2})
         self.assertEqual(no_target.target_status, "sans_cible")
 
+    def test_baseline_shown_on_entry(self):
+        self.assertFalse(self.q1.has_baseline)
+        self.ind.write({"baseline_value": 62, "baseline_year": 2023})
+        self.assertTrue(self.q1.with_user(self.agent).has_baseline)
+        self.assertEqual((self.q1.baseline_value, self.q1.baseline_year), (62, 2023))
+
     def test_late_entries(self):
         late = self.Entry.search([("is_late", "=", True), ("indicator_id", "=", self.ind.id)])
         self.assertEqual(late, self.Entry.search([("indicator_id", "=", self.ind.id)]),

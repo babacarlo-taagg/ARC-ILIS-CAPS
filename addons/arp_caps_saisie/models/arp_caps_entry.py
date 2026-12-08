@@ -59,6 +59,9 @@ class ArpCapsEntry(models.Model):
     denominator_label = fields.Char(related="indicator_id.denominator_label")
     improvement = fields.Selection(related="indicator_id.improvement")
     attachment_required = fields.Boolean(related="indicator_id.attachment_required")
+    baseline_value = fields.Float(related="indicator_id.baseline_value")
+    baseline_year = fields.Integer(related="indicator_id.baseline_year")
+    has_baseline = fields.Boolean(related="indicator_id.has_baseline")
 
     frequency = fields.Selection(FREQUENCIES, "Fréquence", required=True, readonly=True)
     year = fields.Integer("Année", required=True, readonly=True, index=True)

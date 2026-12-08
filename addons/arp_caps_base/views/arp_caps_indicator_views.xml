@@ -55,7 +55,7 @@
                             <field name="category" widget="radio" options="{'horizontal': true}"/>
                             <field name="direction_id" options="{'no_create': True}"/>
                             <field name="frequency"/>
-                            <field name="first_year" options="{'format': false}"/>
+                            <field name="first_year" options="{'enable_formatting': false}"/>
                         </group>
                         <group>
                             <field name="value_type"/>
@@ -75,10 +75,17 @@
                                 <field name="denominator_label" invisible="input_mode != 'ratio'" required="input_mode == 'ratio'"/>
                             </group>
                         </page>
-                        <page string="Cibles annuelles" name="targets">
+                        <page string="Référence et cibles" name="targets">
+                            <group string="Valeur de référence" name="baseline">
+                                <group>
+                                    <field name="baseline_value"/>
+                                    <field name="baseline_year" options="{'enable_formatting': false}"/>
+                                </group>
+                            </group>
+                            <separator string="Cibles annuelles"/>
                             <field name="target_ids">
                                 <list editable="bottom">
-                                    <field name="year" options="{'format': false}"/>
+                                    <field name="year" options="{'enable_formatting': false}"/>
                                     <field name="value"/>
                                     <field name="note"/>
                                 </list>

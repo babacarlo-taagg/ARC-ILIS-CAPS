@@ -61,6 +61,16 @@ class ArpCapsIndicator(models.Model):
         default=lambda self: fields.Date.context_today(self).year,
         help="Les saisies sont préparées pour chaque période à partir de cette année.",
     )
+    baseline_value = fields.Float(
+        "Valeur de référence", digits=(16, 2), tracking=True,
+        help="Situation de départ, à laquelle on compare les valeurs saisies. Pour un pourcentage, "
+             "écrivez 25,5 pour 25,5 %.",
+    )
+    baseline_year = fields.Integer(
+        "Année de référence", tracking=True,
+        help="Année de la valeur de référence. Sans année, l'indicateur n'a pas de valeur de référence.",
+    )
+    has_baseline = fields.Boolean("Valeur de référence connue", compute="_compute_has_baseline")
     target_ids = fields.One2many("arp.caps.target", "indicator_id", string="Cibles annuelles")
     note = fields.Text("Remarques")
 
@@ -79,6 +89,21 @@ class ArpCapsIndicator(models.Model):
                     "L'indicateur %s se saisit en numérateur et dénominateur : "
                     "donnez un libellé à chacun pour guider la saisie." % indicator.code
                 )
+
+    @api.depends("baseline_year")
+    def _compute_has_baseline(self):
+        for indicator in self:
+            indicator.has_baseline = bool(indicator.baseline_year)
+
+    @api.constrains("baseline_value", "baseline_year")
+    def _check_baseline(self):
+        for indicator in self:
+            if indicator.baseline_value and not indicator.baseline_year:
+                raise ValidationError(
+                    "Indiquez l'année de la valeur de référence de l'indicateur %s." % indicator.code
+                )
+            if indicator.baseline_year and not 2000 <= indicator.baseline_year <= 2100:
+                raise ValidationError("L'année de référence doit être comprise entre 2000 et 2100.")
 
     @api.constrains("first_year")
     def _check_first_year(self):

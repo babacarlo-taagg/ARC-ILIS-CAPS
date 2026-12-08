@@ -53,6 +53,23 @@ class TestReferential(TransactionCase):
         self.assertEqual(self.indicator.get_target(2025), 95)
         self.assertIsNone(self.indicator.get_target(2030))
 
+    def test_baseline(self):
+        self.assertFalse(self.indicator.has_baseline)
+        with self.assertRaises(ValidationError):
+            self.indicator.baseline_value = 25.5
+        with self.assertRaises(ValidationError):
+            self.indicator.write({"baseline_value": 25.5, "baseline_year": 1999})
+        self.indicator.write({"baseline_value": 25.5, "baseline_year": 2019})
+        self.assertTrue(self.indicator.has_baseline)
+        self.env.flush_all()
+        self.env.cr.precommit.run()  # le suivi des champs est écrit à la validation
+        tracked = self.indicator.message_ids.tracking_value_ids.field_id.mapped("name")
+        self.assertIn("baseline_value", tracked)
+        self.assertIn("baseline_year", tracked)
+        # Une référence nulle est une vraie référence, dès lors que l'année est connue.
+        self.indicator.baseline_value = 0
+        self.assertTrue(self.indicator.has_baseline)
+
     def test_ratio_needs_labels(self):
         with self.assertRaises(ValidationError):
             self.indicator.input_mode = "ratio"

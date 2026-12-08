@@ -108,6 +108,12 @@
                         <group string="Repères">
                             <field name="direction_id" readonly="1"/>
                             <field name="deadline"/>
+                            <field name="has_baseline" invisible="1"/>
+                            <label for="baseline_value" invisible="not has_baseline"/>
+                            <div class="o_row" invisible="not has_baseline">
+                                <field name="baseline_value"/>
+                                <span class="text-muted">en <field name="baseline_year" class="d-inline" options="{'enable_formatting': false}"/></span>
+                            </div>
                             <field name="target_value" invisible="not has_target"/>
                             <field name="achievement" invisible="not has_target or state == 'a_saisir'"/>
                             <field name="target_status" invisible="state == 'a_saisir'"/>
